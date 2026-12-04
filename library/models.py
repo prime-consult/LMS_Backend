@@ -113,7 +113,24 @@ class FavoritesModel(BaseModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     book = models.ForeignKey(BookModel, on_delete=models.CASCADE)
 
-    @property
+    class Meta:
+        unique_together = ("user", "book")
 
     def __str__(self):
         return f"Cart {self.user}'s Book {self.id} (Book {self.book})"
+
+
+class ReviewModel(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    book = models.ForeignKey(BookModel, on_delete=models.CASCADE, related_name="reviews")
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    comment = models.TextField(blank=True, default="")
+
+    class Meta:
+        unique_together = ("user", "book")
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"Review {self.rating}/5 by {self.user} on {self.book}"

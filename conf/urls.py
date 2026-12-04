@@ -15,11 +15,14 @@ router.register(r"book", library_views.BookView, "book")
 router.register(r"category", library_views.CategoryView, "category")
 router.register(r"user", library_views.UserView, "user")
 router.register(r"favorite", library_views.FavoriteView, "favorite")
+router.register(r"review", library_views.ReviewView, "review")
 
 urlpatterns = (
     [
         path("admin/", admin.site.urls),
         path("api/", include(router.urls)),
+        path("api/health/", library_views.health_check),
+        path("health/", library_views.health_check),
         path("register/",
              library_views.RegisterView.as_view({"post": "create"})),
         path("login/", ObtainJSONWebToken.as_view(serializer_class=CustomJWTSerializer)),

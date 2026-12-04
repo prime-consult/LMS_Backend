@@ -1,10 +1,12 @@
-# User Authentication and BOOK API
+# LMS Backend — prime-consult
 
-User Authentication and BOOK API written in django rest framework + JWT
+User Authentication and BOOK API written in Django REST Framework + JWT.
+
+**Owner:** [prime-consult](https://github.com/prime-consult)
 
 ### Installing
 
-I keep the database updated with the newest additions and data, so it should be just cloning the repository and installing the requirements and you're good to go
+Clone the repository, install requirements, and you are ready to go.
 
 Create venv
 
@@ -33,6 +35,9 @@ For Rest:
 - book, author, publisher, category endpoints return the appropriate serialized models,
 - book endpoint has url parameter that makes it easy to filter
   - you can filter books by author, publisher,category, as well as order them via price, or search books via their names
+- Book reviews and ratings (`/api/review/`) — authenticated users can rate books 1–5 and leave a comment; book payloads include `average_rating` and `review_count`
+- Health check at `/health/` and `/api/health/`
+- Favorites are unique per user/book
 - These endpoints are all paginated (Max 50 results per page) and will return a data in this structure:
   - for instance /api/author endpoint gives this json
   - ```json

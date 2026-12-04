@@ -4,13 +4,16 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email as email_validator
 from rest_framework import serializers
 
+from django.db.models import Avg
+
 from .models import (
     AuthorModel,
     BaseModel,
     BookModel,
     CategoryModel,
     PublisherModel,
-    FavoritesModel
+    FavoritesModel,
+    ReviewModel,
 )
 
 
@@ -100,9 +103,23 @@ class BookSerializer(LibraryBaseSerializer):
     author = AuthorSerializer(many=False, read_only=True)
     category = CategorySerializer(many=False, read_only=True)
     publisher = PublisherSerializer(many=False, read_only=True)
+    average_rating = serializers.SerializerMethodField()
+    review_count = serializers.SerializerMethodField()
 
     class Meta(LibraryBaseSerializer.Meta):
         model = BookModel
+
+    def get_average_rating(self, obj):
+        avg = getattr(obj, "rating_stats_average", None)
+        if avg is None and hasattr(obj, "reviews"):
+            avg = obj.reviews.filter(deleted_at=None).aggregate(Avg("rating"))["rating__avg"]
+        return round(avg, 2) if avg is not None else None
+
+    def get_review_count(self, obj):
+        count = getattr(obj, "rating_stats_count", None)
+        if count is None and hasattr(obj, "reviews"):
+            return obj.reviews.filter(deleted_at=None).count()
+        return count or 0
 
 
 class FavoriteSerializer(LibraryBaseSerializer):
@@ -111,6 +128,29 @@ class FavoriteSerializer(LibraryBaseSerializer):
 
     class Meta(LibraryBaseSerializer.Meta):
         model = FavoritesModel
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    book = BookSerializer(many=False, read_only=True)
+    book_id = serializers.PrimaryKeyRelatedField(
+        queryset=BookModel.objects.all(), source="book", write_only=True
+    )
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(required=False, allow_blank=True, default="")
+
+    class Meta:
+        model = ReviewModel
+        fields = (
+            "id",
+            "user",
+            "book",
+            "book_id",
+            "rating",
+            "comment",
+            "created_at",
+        )
+        read_only_fields = ("id", "user", "book", "created_at")
 
 
 User = get_user_model()

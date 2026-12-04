@@ -5,11 +5,19 @@ from .models import (
     BookModel,
     CategoryModel,
     PublisherModel,
-    FavoritesModel
+    FavoritesModel,
+    ReviewModel,
 )
 
 
-@admin.register(AuthorModel, BookModel, CategoryModel, PublisherModel, FavoritesModel)
+@admin.register(
+    AuthorModel,
+    BookModel,
+    CategoryModel,
+    PublisherModel,
+    FavoritesModel,
+    ReviewModel,
+)
 class BaseAdminModel(admin.ModelAdmin):
     def get_queryset(self, request):
         qs = self.model.all_objects
